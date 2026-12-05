@@ -45,7 +45,7 @@ public class CartService {
     @Transactional(readOnly = true)
     public BigDecimal getTotal(String email) {
         return getItems(email).stream()
-                .map(item -> item.getProduct().getPrice().multiply(BigDecimal.valueOf(item.getQuantity())))
+                .map(CartItem::getSubtotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
@@ -59,7 +59,7 @@ public class CartService {
         if (product.getStock() < requested) throw new IllegalArgumentException("There is not enough stock for " + product.getName() + ".");
         if (existing == null) {
             CartItem newItem = new CartItem(product, quantity);
-            cart.addItem(newItem); // Set the mandatory cart association before persisting.
+            cart.addItem(newItem);
             items.save(newItem);
         } else {
             existing.setQuantity(requested);
