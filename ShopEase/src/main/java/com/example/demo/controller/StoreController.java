@@ -12,7 +12,13 @@ public class StoreController {
     private final ProductService products;
     public StoreController(ProductService products) { this.products = products; }
 
-    @GetMapping({"/", "/products"})
+    @GetMapping("/")
+    public String home(Model model) {
+        model.addAttribute("products", products.findAll());
+        return "index";
+    }
+
+    @GetMapping("/products")
     public String products(Model model) {
         model.addAttribute("products", products.findAll());
         return "products";

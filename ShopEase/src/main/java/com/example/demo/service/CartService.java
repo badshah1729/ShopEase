@@ -57,9 +57,14 @@ public class CartService {
         CartItem existing = items.findByCart_IdAndProduct_Id(cart.getId(), productId).orElse(null);
         int requested = quantity + (existing == null ? 0 : existing.getQuantity());
         if (product.getStock() < requested) throw new IllegalArgumentException("There is not enough stock for " + product.getName() + ".");
-        if (existing == null) items.save(new CartItem(product, quantity));
-        else existing.setQuantity(requested);
-        if (existing != null) items.save(existing);
+        if (existing == null) {
+            CartItem newItem = new CartItem(product, quantity);
+            cart.addItem(newItem); // Set the mandatory cart association before persisting.
+            items.save(newItem);
+        } else {
+            existing.setQuantity(requested);
+            items.save(existing);
+        }
     }
 
     @Transactional
