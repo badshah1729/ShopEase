@@ -8,6 +8,7 @@ import com.example.demo.entity.OrderItem;
 import com.example.demo.entity.PaymentMethod;
 import com.example.demo.entity.PaymentStatus;
 import com.example.demo.entity.Product;
+import com.example.demo.event.OrderPlacedEvent;
 import com.example.demo.repository.AppUserRepository;
 import com.example.demo.repository.CartItemRepository;
 import com.example.demo.repository.CartRepository;
@@ -16,6 +17,7 @@ import com.example.demo.repository.ProductRepository;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,14 +28,17 @@ public class OrderService {
     private final CartItemRepository cartItems;
     private final ProductRepository products;
     private final CustomerOrderRepository orders;
+    private final ApplicationEventPublisher events;
 
     public OrderService(AppUserRepository users, CartRepository carts, CartItemRepository cartItems,
-                        ProductRepository products, CustomerOrderRepository orders) {
+                        ProductRepository products, CustomerOrderRepository orders,
+                        ApplicationEventPublisher events) {
         this.users = users;
         this.carts = carts;
         this.cartItems = cartItems;
         this.products = products;
         this.orders = orders;
+        this.events = events;
     }
 
     @Transactional
@@ -67,6 +72,13 @@ public class OrderService {
         }
         CustomerOrder saved = orders.save(order);
         cartItems.deleteAll(cartLines);
+
+        List<OrderPlacedEvent.OrderLine> emailLines = checked.stream()
+                .map(line -> new OrderPlacedEvent.OrderLine(line.product().getName(),
+                        line.cartItem().getQuantity(), line.price()))
+                .toList();
+        events.publishEvent(new OrderPlacedEvent(saved.getId(), user.getName(), user.getEmail(),
+                total, method, emailLines));
         return saved;
     }
 
