@@ -1,0 +1,19 @@
+{
+  "properties": [
+    {
+      "name": "shopease.admin.email",
+      "type": "java.lang.String",
+      "description": "Email address for the initial ShopEase administrator. Leave blank to skip administrator creation."
+    },
+    {
+      "name": "shopease.admin.name",
+      "type": "java.lang.String",
+      "description": "Display name for the initial ShopEase administrator."
+    },
+    {
+      "name": "shopease.admin.password",
+      "type": "java.lang.String",
+      "description": "Password for the initial ShopEase administrator. Must be at least 12 characters."
+    }
+  ]
+}
