@@ -17,7 +17,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Validated
 public class CartController {
     private final CartService cartService;
-    public CartController(CartService cartService) { this.cartService = cartService; }
+
+    public CartController(CartService cartService) {
+        this.cartService = cartService;
+    }
 
     @GetMapping("/cart")
     public String cart(Authentication authentication, Model model) {
@@ -27,8 +30,10 @@ public class CartController {
     }
 
     @PostMapping("/cart/items")
-    public String add(Authentication authentication, @RequestParam Long productId,
-                       @RequestParam(defaultValue = "1") @Min(1) @Max(99) int quantity, RedirectAttributes redirect) {
+    public String add(Authentication authentication,
+                      @RequestParam Long productId,
+                      @RequestParam(defaultValue = "1") @Min(1) @Max(99) int quantity,
+                      RedirectAttributes redirect) {
         try {
             cartService.add(authentication.getName(), productId, quantity);
             redirect.addFlashAttribute("success", "Product added to your cart.");
@@ -39,17 +44,27 @@ public class CartController {
     }
 
     @PostMapping("/cart/items/{id}/quantity")
-    public String update(Authentication authentication, @PathVariable Long id,
-                         @RequestParam @Min(1) @Max(99) int quantity, RedirectAttributes redirect) {
-        try { cartService.updateQuantity(authentication.getName(), id, quantity); }
-        catch (IllegalArgumentException ex) { redirect.addFlashAttribute("error", ex.getMessage()); }
+    public String update(Authentication authentication,
+                         @PathVariable Long id,
+                         @RequestParam @Min(1) @Max(99) int quantity,
+                         RedirectAttributes redirect) {
+        try {
+            cartService.updateQuantity(authentication.getName(), id, quantity);
+            redirect.addFlashAttribute("success", "Cart quantity updated.");
+        } catch (IllegalArgumentException ex) {
+            redirect.addFlashAttribute("error", ex.getMessage());
+        }
         return "redirect:/cart";
     }
 
     @PostMapping("/cart/items/{id}/remove")
     public String remove(Authentication authentication, @PathVariable Long id, RedirectAttributes redirect) {
-        try { cartService.remove(authentication.getName(), id); }
-        catch (IllegalArgumentException ex) { redirect.addFlashAttribute("error", ex.getMessage()); }
+        try {
+            cartService.remove(authentication.getName(), id);
+            redirect.addFlashAttribute("success", "Product removed from your cart.");
+        } catch (IllegalArgumentException ex) {
+            redirect.addFlashAttribute("error", ex.getMessage());
+        }
         return "redirect:/cart";
     }
 }
