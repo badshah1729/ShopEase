@@ -5,9 +5,11 @@ import com.example.demo.entity.Cart;
 import com.example.demo.entity.CartItem;
 import com.example.demo.entity.CustomerOrder;
 import com.example.demo.entity.OrderItem;
+import com.example.demo.entity.OrderStatus;
 import com.example.demo.entity.PaymentMethod;
 import com.example.demo.entity.PaymentStatus;
 import com.example.demo.entity.Product;
+import com.example.demo.event.OrderCancelledEvent;
 import com.example.demo.event.OrderPlacedEvent;
 import com.example.demo.repository.AppUserRepository;
 import com.example.demo.repository.CartItemRepository;
@@ -79,6 +81,33 @@ public class OrderService {
                 .toList();
         events.publishEvent(new OrderPlacedEvent(saved.getId(), user.getName(), user.getEmail(),
                 total, method, emailLines));
+        return saved;
+    }
+
+    @Transactional
+    public CustomerOrder cancelMine(Long orderId, String email) {
+        CustomerOrder order = orders.findByIdAndUser_EmailIgnoreCase(orderId, email)
+                .orElseThrow(() -> new IllegalArgumentException("Order not found."));
+
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            throw new IllegalArgumentException("This order is already cancelled.");
+        }
+        if (order.getStatus() != OrderStatus.PLACED) {
+            throw new IllegalArgumentException("This order can no longer be cancelled.");
+        }
+
+        for (OrderItem line : order.getItems()) {
+            if (line.getProduct() != null) {
+                Product product = products.findByIdForUpdate(line.getProduct().getId())
+                        .orElseThrow(() -> new IllegalArgumentException("A product in this order is no longer available."));
+                product.setStock(product.getStock() + line.getQuantity());
+            }
+        }
+
+        order.cancel();
+        CustomerOrder saved = orders.save(order);
+        events.publishEvent(new OrderCancelledEvent(saved.getId(),
+                saved.getUser().getName(), saved.getUser().getEmail()));
         return saved;
     }
 

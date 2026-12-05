@@ -54,6 +54,17 @@ public class OrderController {
         }
     }
 
+    @PostMapping("/orders/{id}/cancel")
+    public String cancelOrder(@PathVariable Long id, Authentication auth, RedirectAttributes redirect) {
+        try {
+            orderService.cancelMine(id, auth.getName());
+            redirect.addFlashAttribute("success", "Order #" + id + " has been cancelled. Stock was restored.");
+        } catch (IllegalArgumentException ex) {
+            redirect.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/orders/" + id;
+    }
+
     @GetMapping("/orders")
     public String myOrders(Authentication auth, Model model) {
         model.addAttribute("orders", orderService.findMine(auth.getName()));

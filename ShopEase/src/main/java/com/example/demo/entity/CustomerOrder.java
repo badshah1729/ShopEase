@@ -64,6 +64,11 @@ public class CustomerOrder {
     }
 
     public void addItem(OrderItem item) { items.add(item); item.setOrder(this); }
+    public void cancel() {
+        if (status == OrderStatus.CANCELLED) throw new IllegalArgumentException("This order is already cancelled.");
+        if (status != OrderStatus.PLACED) throw new IllegalArgumentException("This order can no longer be cancelled.");
+        status = OrderStatus.CANCELLED;
+    }
     public Long getId() { return id; }
     public AppUser getUser() { return user; }
     public BigDecimal getTotalAmount() { return totalAmount; }
