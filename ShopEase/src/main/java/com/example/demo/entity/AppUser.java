@@ -29,14 +29,17 @@ public class AppUser {
     @Column(nullable = false, length = 20)
     private Role role;
 
-    protected AppUser() {
-    }
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean enabled = true;
+
+    protected AppUser() { }
 
     public AppUser(String name, String email, String password, Role role) {
         this.name = name;
         this.email = email;
         this.password = password;
         this.role = role;
+        this.enabled = true;
     }
 
     public Long getId() { return id; }
@@ -48,4 +51,6 @@ public class AppUser {
     public void setPassword(String password) { this.password = password; }
     public Role getRole() { return role; }
     public void setRole(Role role) { this.role = role; }
+    public boolean isEnabled() { return enabled; }
+    public void setEnabled(boolean enabled) { this.enabled = enabled; }
 }
