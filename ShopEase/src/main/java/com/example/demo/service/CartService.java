@@ -75,6 +75,7 @@ public class CartService {
                 .orElseThrow(() -> new IllegalArgumentException("Cart item not found."));
         if (item.getProduct().getStock() < quantity) throw new IllegalArgumentException("There is not enough stock available.");
         item.setQuantity(quantity);
+        items.save(item);
     }
 
     @Transactional
@@ -82,6 +83,9 @@ public class CartService {
         Cart cart = carts.findByUser_EmailIgnoreCase(email).orElseThrow(() -> new IllegalArgumentException("Cart item not found."));
         CartItem item = items.findById(itemId).filter(found -> found.getCart().getId().equals(cart.getId()))
                 .orElseThrow(() -> new IllegalArgumentException("Cart item not found."));
-        items.delete(item);
+
+        // Cart.items is the owning collection for orphan removal. Remove the row
+        // from the collection so JPA's in-memory state and database stay aligned.
+        cart.removeItem(item);
     }
 }
